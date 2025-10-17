@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './control-panel.module.css';
 import { debounce } from '../../utils';
+import { useTodos, useFilters } from '../../context';
 
-export const ControlPanel = ({
-	onTodoAdd,
-	searchPhrase,
-	setSearchPhrase,
-	isSortingEnable,
-	setIsSortingEnable,
-}) => {
+export const ControlPanel = () => {
+	const { addTodo } = useTodos();
+	const { isSortingEnable, searchPhrase, setSearchPhrase, setSorting } = useFilters();
+
 	const [localSearch, setLocalSearch] = useState(searchPhrase);
-
 	const debouncedSetSearch = useRef(
 		debounce((value) => {
 			setSearchPhrase(value);
@@ -21,14 +18,6 @@ export const ControlPanel = ({
 		debouncedSetSearch.current(localSearch);
 	}, [localSearch]);
 
-	const onSearchPhraseChange = ({ target }) => {
-		setLocalSearch(target.value);
-	};
-
-	const onSortingChange = () => {
-		setIsSortingEnable(!isSortingEnable);
-	};
-
 	return (
 		<div className={styles.controlPanel}>
 			<input
@@ -36,15 +25,15 @@ export const ControlPanel = ({
 				type="text"
 				placeholder="Поиск..."
 				value={localSearch}
-				onChange={onSearchPhraseChange}
+				onChange={({target}) => setLocalSearch(target.value)}
 			/>
 			<input
 				className={styles.sortingButton}
 				type="checkbox"
 				checked={isSortingEnable}
-				onChange={onSortingChange}
+				onChange={setSorting}
 			/>
-			<button className={styles.addButton} onClick={onTodoAdd}>
+			<button className={styles.addButton} onClick={addTodo}>
 				Добавить
 			</button>
 		</div>
